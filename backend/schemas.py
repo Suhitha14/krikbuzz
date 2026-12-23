@@ -1,6 +1,7 @@
 
 from pydantic import BaseModel, EmailStr
 from typing import Optional
+from datetime import datetime
 
 
 class UserCreate(BaseModel):
@@ -89,3 +90,49 @@ class DeliveryCreate(BaseModel):
     is_legal: bool = True
     wicket_type: Optional[str] = None
     player_out_id: Optional[int] = None
+
+class PredictionCreate(BaseModel):
+    innings: int
+    over_number: int
+    predicted_bucket: str
+
+
+class PredictionResponse(BaseModel):
+    id: int
+    user_id: int
+    match_id: int
+    innings: int
+    over_number: int
+    predicted_bucket: str
+    points: int
+
+    class Config:
+        from_attributes = True
+
+class LeaderboardResponse(BaseModel):
+    rank: int
+    user_id: int
+    username: str
+    total_points: int
+
+class ChatMessageCreate(BaseModel):
+    message: str
+
+
+class ChatMessageResponse(BaseModel):
+    id: int
+    user_id: int
+    match_id: int
+    message: str
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class AskMatchRequest(BaseModel):
+    question: str
+
+
+class AskMatchResponse(BaseModel):
+    question: str
+    answer: str

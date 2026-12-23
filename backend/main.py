@@ -10,6 +10,11 @@ from routes.teams_routes import router as team_router
 from routes.players_routes import router as player_router
 from routes.matches_routes import router as match_router
 from routes.deliveries_routes import router as delivery_router
+from routes.websocket_routes import router as websocket_router
+from routes.predictions_routes import router as prediction_router
+from routes.leaderboard_routes import router as leaderboard_router
+from routes.chat_routes import router as chat_router
+from routes.ask_match_routes import router as ask_match_router
 
 Base.metadata.create_all(bind=engine)
 
@@ -24,6 +29,11 @@ app.include_router(team_router)
 app.include_router(player_router)
 app.include_router(match_router)
 app.include_router(delivery_router)
+app.include_router(websocket_router)
+app.include_router(prediction_router)
+app.include_router(leaderboard_router)
+app.include_router(chat_router)
+app.include_router(ask_match_router)
 
 @app.get("/")
 def home():

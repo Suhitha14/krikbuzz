@@ -1,11 +1,18 @@
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import func
+from types import SimpleNamespace
+import asyncio
 
 from database import get_db
 from models import Delivery, Match
 from dependencies import admin_required
 from schemas import DeliveryCreate
+from websocket_manager import manager
+from routes.predictions_routes import score_over_predictions
+from ai_service import generate_commentary
+
 
 router = APIRouter(
     prefix="/matches",
@@ -13,8 +20,35 @@ router = APIRouter(
 )
 
 
+async def generate_and_broadcast_commentary(match_id, delivery_data):
+    try:
+        print("Generating AI commentary...")
+
+        commentary = await asyncio.to_thread(
+            generate_commentary,
+            delivery_data
+        )
+
+        print("AI Commentary Generated:", commentary)
+
+        await manager.broadcast(
+            match_id,
+            {
+                "type": "commentary",
+                "seq": delivery_data.sequence_number,
+                "innings": delivery_data.innings,
+                "commentary": commentary
+            }
+        )
+
+        print("Commentary broadcast completed")
+
+    except Exception as e:
+        print("AI commentary error:", repr(e))
+
+
 @router.post("/{match_id}/deliveries")
-def add_delivery(
+async def add_delivery(
     match_id: int,
     delivery: DeliveryCreate,
     db: Session = Depends(get_db),
@@ -83,8 +117,130 @@ def add_delivery(
     db.commit()
     db.refresh(new_delivery)
 
+    legal_balls = db.query(Delivery).filter(
+        Delivery.match_id == match_id,
+        Delivery.innings == delivery.innings,
+        Delivery.is_legal == True
+    ).count()
+
+    if legal_balls > 0 and legal_balls % 6 == 0:
+        over_number = legal_balls // 6
+
+        score_over_predictions(
+            db,
+            match_id,
+            delivery.innings,
+            over_number
+        )
+
+    # Broadcast live ball immediately
+    await manager.broadcast(
+        match_id,
+        {
+            "type": "ball",
+            "seq": new_delivery.sequence_number,
+            "innings": new_delivery.innings,
+            "total_runs": new_delivery.total_runs,
+            "wicket_type": new_delivery.wicket_type
+        }
+    )
+
+    # Prepare delivery data for AI commentary
+    delivery_data = SimpleNamespace(
+        batter_runs=new_delivery.batter_runs,
+        extra_runs=new_delivery.extra_runs,
+        total_runs=new_delivery.total_runs,
+        wicket_type=new_delivery.wicket_type,
+        sequence_number=new_delivery.sequence_number,
+        innings=new_delivery.innings
+    )
+
+    # Generate AI commentary in the background
+    asyncio.create_task(
+        generate_and_broadcast_commentary(
+            match_id,
+            delivery_data
+        )
+    )
+
     return {
         "message": "Delivery added successfully",
         "sequence_number": new_delivery.sequence_number,
         "total_runs": new_delivery.total_runs
     }
+
+
+@router.get("/{match_id}/score")
+def get_score(
+    match_id: int,
+    innings: int = 1,
+    db: Session = Depends(get_db)
+):
+    match = db.query(Match).filter(
+        Match.id == match_id
+    ).first()
+
+    if not match:
+        raise HTTPException(
+            status_code=404,
+            detail="Match not found"
+        )
+
+    deliveries = db.query(Delivery).filter(
+        Delivery.match_id == match_id,
+        Delivery.innings == innings
+    ).all()
+
+    total_runs = sum(d.total_runs for d in deliveries)
+
+    wickets = sum(
+        1 for d in deliveries if d.wicket_type
+    )
+
+    legal_balls = sum(
+        1 for d in deliveries if d.is_legal
+    )
+
+    overs = f"{legal_balls // 6}.{legal_balls % 6}"
+
+    run_rate = (
+        round(total_runs / (legal_balls / 6), 2)
+        if legal_balls > 0 else 0
+    )
+
+    return {
+        "match_id": match_id,
+        "innings": innings,
+        "runs": total_runs,
+        "wickets": wickets,
+        "overs": overs,
+        "run_rate": run_rate
+    }
+
+
+@router.get("/{match_id}/deliveries")
+def get_deliveries(
+    match_id: int,
+    innings: int = 1,
+    since: int = 0,
+    db: Session = Depends(get_db)
+):
+    match = db.query(Match).filter(
+        Match.id == match_id
+    ).first()
+
+    if not match:
+        raise HTTPException(
+            status_code=404,
+            detail="Match not found"
+        )
+
+    deliveries = db.query(Delivery).filter(
+        Delivery.match_id == match_id,
+        Delivery.innings == innings,
+        Delivery.sequence_number > since
+    ).order_by(
+        Delivery.sequence_number.asc()
+    ).all()
+
+    return deliveries
