@@ -2,7 +2,6 @@
 from sqlalchemy import Column, Integer, String, Enum, Boolean, DateTime, ForeignKey
 from sqlalchemy.orm import relationship
 from sqlalchemy import UniqueConstraint
-
 from sqlalchemy.sql import func
 from database import Base
 import enum
@@ -89,16 +88,19 @@ class Delivery(Base):
     wicket_type = Column(String(30))
     player_out_id = Column(Integer, ForeignKey("players.id"))
 
+    commentary = Column(String(1000), nullable=True)
+
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     __table_args__ = (
-    UniqueConstraint(
-        "match_id",
-        "innings",
-        "sequence_number",
-        name="unique_delivery_sequence"
-    ),
-)
+        UniqueConstraint(
+            "match_id",
+            "innings",
+            "sequence_number",
+            name="unique_delivery_sequence"
+        ),
+    )
+
 
 class Prediction(Base):
     __tablename__ = "predictions"

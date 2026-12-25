@@ -41,6 +41,7 @@ function LiveMatch() {
         ]);
 
         setScore(scoreResponse.data);
+
         setDeliveries(
           Array.isArray(deliveryResponse.data)
             ? deliveryResponse.data
@@ -81,6 +82,7 @@ function LiveMatch() {
 
           if (data.innings === 1 || !data.innings) {
             setScore(scoreResponse.data);
+
             setDeliveries(
               Array.isArray(deliveryResponse.data)
                 ? deliveryResponse.data
@@ -126,6 +128,7 @@ function LiveMatch() {
             <p>Follow every ball in real time.</p>
           </div>
         </header>
+
         <section className="match-card">
           <p>Loading match information...</p>
         </section>
@@ -142,6 +145,7 @@ function LiveMatch() {
             <p>Follow every ball in real time.</p>
           </div>
         </header>
+
         <section className="match-card">
           <p>{error || "No matches available."}</p>
         </section>
@@ -158,6 +162,7 @@ function LiveMatch() {
         </div>
       </header>
 
+      {/* Match Scorecard */}
       <section className="match-card">
         <div className="match-info">
           <span>{match.match_type || "CRICKET MATCH"}</span>
@@ -168,9 +173,11 @@ function LiveMatch() {
           <div className="team">
             <div className="team-flag">🏏</div>
             <h3>{team1?.name || "Team 1"}</h3>
+
             <strong>
               {score ? `${score.runs}/${score.wickets}` : "--"}
             </strong>
+
             <small>{score?.overs ?? "0"} Overs</small>
           </div>
 
@@ -187,12 +194,14 @@ function LiveMatch() {
         <div className="match-footer">
           <span>{team1?.name || "Team 1"} batting</span>
           <span>Run Rate: {score?.run_rate ?? "--"}</span>
+
           <span className="live-badge">
             <Radio size={14} /> LIVE
           </span>
         </div>
       </section>
 
+      {/* Match Statistics */}
       <section className="stats-grid">
         <div className="stat-card">
           <p>Current Run Rate</p>
@@ -210,6 +219,7 @@ function LiveMatch() {
         </div>
       </section>
 
+      {/* Ball-by-Ball Commentary */}
       <section className="stat-card commentary-section">
         <h3>Ball-by-Ball Commentary</h3>
 
@@ -219,24 +229,64 @@ function LiveMatch() {
           <div className="delivery-list">
             {[...deliveries].reverse().map((delivery, index) => {
               const sequence = delivery.seq ?? delivery.id;
+
               const runs =
                 (delivery.batter_runs ?? 0) +
                 (delivery.extra_runs ?? 0);
 
+              const commentary =
+                commentaries[sequence] || delivery.commentary;
+
+              let result = `${runs} RUN${runs === 1 ? "" : "S"}`;
+              let resultClass = "runs";
+
+              if (delivery.wicket_type) {
+                result = "WICKET";
+                resultClass = "wicket";
+              } else if (runs === 6) {
+                result = "SIX";
+                resultClass = "six";
+              } else if (runs === 4) {
+                result = "FOUR";
+                resultClass = "four";
+              } else if (runs === 0) {
+                result = "DOT BALL";
+                resultClass = "dot";
+              }
+
               return (
-                <div className="delivery-item" key={sequence ?? index}>
-                  <strong>
-                    Ball {sequence ?? index + 1}
-                  </strong>
+                <div
+                  className={`delivery-item ${
+                    index === 0 ? "latest-delivery" : ""
+                  }`}
+                  key={sequence ?? index}
+                >
+                  <div className="delivery-top">
+                    <strong>Ball {sequence ?? index + 1}</strong>
 
-                  <p>
-                    {delivery.wicket_type
-                      ? `Wicket! ${delivery.wicket_type}`
-                      : `${runs} run${runs === 1 ? "" : "s"}`}
-                  </p>
+                    {index === 0 && (
+                      <span className="latest-label">
+                        LATEST
+                      </span>
+                    )}
+                  </div>
 
-                  {commentaries[sequence] && (
-                    <small>{commentaries[sequence]}</small>
+                  <div className="delivery-result">
+                    <span
+                      className={`delivery-badge ${resultClass}`}
+                    >
+                      {result}
+                    </span>
+                  </div>
+
+                  {commentary && (
+                    <div className="delivery-commentary">
+                      <span className="ai-label">
+                        AI COMMENTARY
+                      </span>
+
+                      <p>{commentary}</p>
+                    </div>
                   )}
                 </div>
               );

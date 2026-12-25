@@ -836,3 +836,531 @@
   cursor: not-allowed;
   opacity: 0.6;
 }
+
+.current-user {
+  border: 2px solid #16a34a;
+  background-color: #f0fdf4;
+  border-radius: 8px;
+}
+
+.you-label {
+  color: #16a34a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+
+/* Leaderboard main card */
+.leaderboard-card {
+  background: #151f32;
+  border: 1px solid #29364b;
+  border-radius: 16px;
+  padding: 25px;
+  margin-top: 25px;
+  color: #ffffff;
+}
+
+/* Heading */
+.leaderboard-heading {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.leaderboard-title-icon {
+  width: 48px;
+  height: 48px;
+  background: rgba(34, 197, 94, 0.12);
+  color: #22c55e;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.leaderboard-heading h2 {
+  margin: 0 0 5px;
+  font-size: 23px;
+}
+
+.leaderboard-heading p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+/* Match information */
+.leaderboard-match {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: #202c40;
+  color: #cbd5e1;
+  padding: 8px 13px;
+  border-radius: 20px;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  background: #22c55e;
+  border-radius: 50%;
+}
+
+/* Player list */
+.leaderboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.leaderboard-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 16px;
+  background: #1c293e;
+  border: 1px solid #2c3a50;
+  border-radius: 12px;
+  transition: 0.2s ease;
+}
+
+.leaderboard-row:hover {
+  background: #24334a;
+  transform: translateY(-2px);
+}
+
+/* Rank icons */
+.rank-badge {
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #29364b;
+  color: #94a3b8;
+  font-weight: 700;
+}
+
+.rank-1 {
+  color: #facc15;
+  background: rgba(250, 204, 21, 0.13);
+}
+
+.rank-2 {
+  color: #cbd5e1;
+  background: rgba(203, 213, 225, 0.12);
+}
+
+.rank-3 {
+  color: #d97706;
+  background: rgba(217, 119, 6, 0.13);
+}
+
+/* User information */
+.leaderboard-user-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.leaderboard-name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.leaderboard-name strong {
+  font-size: 15px;
+  color: #f8fafc;
+}
+
+.leaderboard-rank {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* Current user */
+.leaderboard-row.current-user {
+  border: 1px solid #22c55e;
+  background: rgba(34, 197, 94, 0.09);
+}
+
+.you-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: #22c55e;
+  background: rgba(34, 197, 94, 0.15);
+  padding: 4px 8px;
+  border-radius: 20px;
+}
+
+/* Points */
+.points-badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #29364b;
+  padding: 9px 12px;
+  border-radius: 9px;
+  color: #22c55e;
+  flex-shrink: 0;
+}
+
+.points-badge strong {
+  font-size: 17px;
+}
+
+.points-badge span {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.leaderboard-message {
+  color: #94a3b8;
+  padding: 15px 0;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+  .leaderboard-card {
+    padding: 16px;
+  }
+
+  .leaderboard-row {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .rank-badge {
+    width: 37px;
+    height: 37px;
+  }
+
+  .points-badge {
+    padding: 7px 9px;
+  }
+
+  .leaderboard-name strong {
+    font-size: 13px;
+  }
+}
+
+
+/* Ball-by-Ball Commentary */
+
+.commentary-section {
+  margin-top: 25px;
+  padding: 24px;
+}
+
+.commentary-section h3 {
+  font-size: 20px;
+  margin-bottom: 22px;
+  color: #f8fafc;
+}
+
+.delivery-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.delivery-item {
+  background: #1c293e;
+  border: 1px solid #2c3a50;
+  border-radius: 12px;
+  padding: 17px 20px;
+  transition: 0.2s ease;
+}
+
+.delivery-item:hover {
+  background: #22324a;
+  border-color: #3d506b;
+}
+
+.delivery-item.latest-delivery {
+  border-color: #22c55e;
+  background: #1b3040;
+}
+
+.delivery-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 13px;
+}
+
+.delivery-top strong {
+  color: #f8fafc;
+  font-size: 15px;
+}
+
+.latest-label {
+  color: #4ade80;
+  background: rgba(34, 197, 94, 0.12);
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+}
+
+.delivery-result {
+  margin-bottom: 14px;
+}
+
+.delivery-badge {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.delivery-badge.four,
+.delivery-badge.six {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+}
+
+.delivery-badge.wicket {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+}
+
+.delivery-badge.dot {
+  background: #29364b;
+  color: #94a3b8;
+}
+
+.delivery-badge.runs {
+  background: rgba(56, 189, 248, 0.12);
+  color: #7dd3fc;
+}
+
+.delivery-commentary {
+  border-top: 1px solid #34445e;
+  padding-top: 12px;
+}
+
+.ai-label {
+  color: #8290a8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.delivery-commentary p {
+  color: #d1dbea;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-top: 7px;
+}
+
+@media (max-width: 600px) {
+  .commentary-section {
+    padding: 16px;
+  }
+
+  .delivery-item {
+    padding: 14px;
+  }
+}
+
+/* Compact Ball-by-Ball Commentary */
+
+.delivery-list {
+  gap: 8px;
+}
+
+.delivery-item {
+  padding: 10px 14px;
+  border-radius: 9px;
+}
+
+.delivery-top {
+  margin-bottom: 7px;
+}
+
+.delivery-top strong {
+  font-size: 13px;
+}
+
+.latest-label {
+  padding: 3px 8px;
+  font-size: 9px;
+}
+
+.delivery-result {
+  margin-bottom: 7px;
+}
+
+.delivery-badge {
+  padding: 4px 9px;
+  font-size: 10px;
+}
+
+.delivery-commentary {
+  padding-top: 7px;
+}
+
+.ai-label {
+  font-size: 9px;
+}
+
+.delivery-commentary p {
+  font-size: 13px;
+  line-height: 1.4;
+  margin-top: 4px;
+}
+
+.delivery-commentary p {
+  font-size: 15px;
+  line-height: 1.6;
+  margin-top: 5px;
+}
+
+
+/* Over Prediction Section */
+
+.prediction-panel {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.prediction-panel > h2 {
+  margin: 12px 0 6px;
+}
+
+.prediction-panel > p {
+  margin-bottom: 10px;
+}
+
+.prediction-over {
+  margin-top: 12px;
+}
+
+.prediction-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+  margin: 22px 0;
+}
+
+.prediction-option {
+  width: 100%;
+  min-width: 0;
+  min-height: 105px;
+  padding: 18px 12px;
+  border: 1px solid #35445c;
+  border-radius: 12px;
+  background: #1e2b40;
+  color: #f8fafc;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.prediction-option h2 {
+  font-size: 25px;
+  margin: 0 0 8px;
+}
+
+.prediction-option p {
+  color: #aebbd0;
+  margin: 0;
+  font-size: 14px;
+}
+
+.prediction-option:hover {
+  border-color: #38bdf8;
+  transform: translateY(-2px);
+}
+
+.prediction-option.selected {
+  background: #263d59;
+  border: 1px solid #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.12);
+}
+
+.prediction-panel .view-match {
+  margin: 4px 0 12px;
+  padding: 12px 22px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.prediction-panel .view-match:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.prediction-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  color: #4ade80;
+}
+
+.prediction-message {
+  margin: 10px 0;
+  font-size: 14px;
+}
+
+.success-message {
+  color: #4ade80;
+}
+
+.error-message {
+  color: #f87171;
+}
+
+.prediction-lock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #aebbd0;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+  .prediction-panel {
+    padding: 16px;
+  }
+
+  .prediction-options {
+    gap: 8px;
+  }
+
+  .prediction-option {
+    min-height: 85px;
+    padding: 12px 6px;
+  }
+
+  .prediction-option h2 {
+    font-size: 20px;
+  }
+}
+/* Spacing between My Predictions cards */
+
+.commentary-section .delivery-item {
+  margin-bottom: 12px;
+}
+
+.commentary-section .delivery-item:last-child {
+  margin-bottom: 0;
+}

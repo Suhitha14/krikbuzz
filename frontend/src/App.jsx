@@ -28,11 +28,11 @@ function MainLayout() {
   const navigate = useNavigate();
 
   const [isLoggedIn, setIsLoggedIn] = useState(
-    !!localStorage.getItem("token")
+    !!sessionStorage.getItem("token")
   );
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
+    sessionStorage.removeItem("token");
     setIsLoggedIn(false);
     navigate("/");
   };

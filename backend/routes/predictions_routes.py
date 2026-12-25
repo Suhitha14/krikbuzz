@@ -102,6 +102,7 @@ def get_my_predictions(
 
     return predictions
 
+
 def score_over_predictions(
     db: Session,
     match_id: int,
@@ -117,7 +118,7 @@ def score_over_predictions(
 
     legal_balls = 0
     over_runs = 0
-    current_over = 1
+    over_completed = False
 
     for delivery in deliveries:
         current_over = legal_balls // 6 + 1
@@ -128,7 +129,11 @@ def score_over_predictions(
         if delivery.is_legal:
             legal_balls += 1
 
-    if legal_balls < over_number * 6:
+        if legal_balls == over_number * 6:
+            over_completed = True
+            break
+
+    if not over_completed:
         return
 
     if over_runs <= 5:

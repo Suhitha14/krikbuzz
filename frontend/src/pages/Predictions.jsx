@@ -129,8 +129,9 @@ function Predictions() {
         </div>
       </section>
 
-      <section className="stat-card">
+      <section className="stat-card prediction-panel">
         <Target size={28} />
+
         <h2>Over Prediction</h2>
         <p>Predict the total runs scored in the next over.</p>
 
@@ -140,19 +141,18 @@ function Predictions() {
           <p>No matches available for predictions.</p>
         ) : (
           <>
-            <p>
+            <p className="prediction-over">
               <strong>Over {nextOver}</strong>
             </p>
 
-            <div className="stats-grid">
+            <div className="prediction-options">
               {buckets.map((bucket) => (
                 <button
                   key={bucket}
                   type="button"
-                  className={`stat-card prediction-option ${
+                  className={`prediction-option ${
                     selectedBucket === bucket ? "selected" : ""
                   }`}
-                  disabled={false}
                   onClick={() => {
                     setSelectedBucket(bucket);
                     setMessage("");
@@ -166,7 +166,7 @@ function Predictions() {
             </div>
 
             {existingPrediction ? (
-              <p>
+              <p className="prediction-status">
                 <CheckCircle size={16} />
                 Your prediction: {existingPrediction.predicted_bucket}
               </p>
@@ -181,11 +181,21 @@ function Predictions() {
               </button>
             )}
 
-            {message && <p>{message}</p>}
-            {error && <p>{error}</p>}
+            {message && (
+              <p className="prediction-message success-message">
+                {message}
+              </p>
+            )}
 
-            <p>
-              <Clock size={15} /> Predictions lock when the over starts.
+            {error && (
+              <p className="prediction-message error-message">
+                {error}
+              </p>
+            )}
+
+            <p className="prediction-lock">
+              <Clock size={15} />
+              Predictions lock when the over starts.
             </p>
           </>
         )}

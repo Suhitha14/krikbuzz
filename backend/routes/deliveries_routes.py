@@ -21,6 +21,8 @@ router = APIRouter(
 
 
 async def generate_and_broadcast_commentary(match_id, delivery_data):
+    db = next(get_db())
+
     try:
         print("Generating AI commentary...")
 
@@ -28,6 +30,16 @@ async def generate_and_broadcast_commentary(match_id, delivery_data):
             generate_commentary,
             delivery_data
         )
+
+        delivery = db.query(Delivery).filter(
+            Delivery.match_id == match_id,
+            Delivery.innings == delivery_data.innings,
+            Delivery.sequence_number == delivery_data.sequence_number
+        ).first()
+
+        if delivery:
+            delivery.commentary = commentary
+            db.commit()
 
         print("AI Commentary Generated:", commentary)
 
@@ -41,10 +53,14 @@ async def generate_and_broadcast_commentary(match_id, delivery_data):
             }
         )
 
-        print("Commentary broadcast completed")
+        print("Commentary saved and broadcast successfully")
 
     except Exception as e:
+        db.rollback()
         print("AI commentary error:", repr(e))
+
+    finally:
+        db.close()
 
 
 @router.post("/{match_id}/deliveries")
@@ -117,14 +133,21 @@ async def add_delivery(
     db.commit()
     db.refresh(new_delivery)
 
+    # Check completed legal balls
     legal_balls = db.query(Delivery).filter(
         Delivery.match_id == match_id,
         Delivery.innings == delivery.innings,
         Delivery.is_legal == True
     ).count()
 
+    print("TOTAL LEGAL BALLS:", legal_balls)
+
+    # Score predictions after every completed over
     if legal_balls > 0 and legal_balls % 6 == 0:
         over_number = legal_balls // 6
+
+        print("COMPLETED OVER:", over_number)
+        print("SCORING PREDICTIONS...")
 
         score_over_predictions(
             db,
@@ -133,7 +156,21 @@ async def add_delivery(
             over_number
         )
 
-    # Broadcast live ball immediately
+        print("PREDICTIONS SCORED.")
+        print("BROADCASTING LEADERBOARD UPDATE...")
+
+        await manager.broadcast(
+            match_id,
+            {
+                "type": "leaderboard_update",
+                "innings": delivery.innings,
+                "over_number": over_number
+            }
+        )
+
+        print("LEADERBOARD UPDATE BROADCASTED")
+
+    # Broadcast live ball
     await manager.broadcast(
         match_id,
         {
@@ -155,7 +192,7 @@ async def add_delivery(
         innings=new_delivery.innings
     )
 
-    # Generate AI commentary in the background
+    # Generate AI commentary in background
     asyncio.create_task(
         generate_and_broadcast_commentary(
             match_id,
@@ -243,4 +280,16 @@ def get_deliveries(
         Delivery.sequence_number.asc()
     ).all()
 
-    return deliveries
+    return [
+        {
+            "id": delivery.id,
+            "seq": delivery.sequence_number,
+            "innings": delivery.innings,
+            "batter_runs": delivery.batter_runs,
+            "extra_runs": delivery.extra_runs,
+            "total_runs": delivery.total_runs,
+            "wicket_type": delivery.wicket_type,
+            "commentary": delivery.commentary
+        }
+        for delivery in deliveries
+    ]

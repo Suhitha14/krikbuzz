@@ -19,7 +19,7 @@ function Login() {
     try {
       const response = await loginUser({ email, password });
 
-      localStorage.setItem("token", response.access_token);
+      sessionStorage.setItem("token", response.access_token);
 
       
       navigate("/");

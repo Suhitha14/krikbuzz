@@ -6,10 +6,6 @@ from database import get_db
 from models import Prediction, User
 from schemas import LeaderboardResponse
 
-from database import get_db
-from models import Prediction, User
-from schemas import LeaderboardResponse
-
 router = APIRouter(
     prefix="/matches",
     tags=["Leaderboard"]
@@ -34,7 +30,8 @@ def get_leaderboard(
         User.id,
         User.username
     ).order_by(
-        func.sum(Prediction.points).desc()
+        func.sum(Prediction.points).desc(),
+        User.username.asc()
     ).all()
 
     leaderboard = []
