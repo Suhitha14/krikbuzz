@@ -96,8 +96,8 @@ def get_my_predictions(
         Prediction.match_id == match_id,
         Prediction.user_id == current_user.id
     ).order_by(
-        Prediction.innings.asc(),
-        Prediction.over_number.asc()
+        Prediction.innings.desc(),
+        Prediction.over_number.desc()
     ).all()
 
     return predictions

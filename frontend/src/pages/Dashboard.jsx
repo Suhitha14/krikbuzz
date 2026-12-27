@@ -5,11 +5,40 @@ import { Link } from "react-router-dom";
 import API from "../services/api";
 import "../App.css";
 
+const countryFlags = {
+  IND: "in",
+  AUS: "au",
+  ENG: "gb-eng",
+  SA: "za",
+  NZ: "nz",
+  PAK: "pk",
+  SL: "lk",
+  BAN: "bd",
+  AFG: "af",
+  WI: "jm",
+  ZIM: "zw",
+  IRE: "ie",
+  NED: "nl",
+  NEP: "np",
+  SCO: "gb-sct",
+  USA: "us",
+  UAE: "ae",
+  OMA: "om",
+  CAN: "ca"
+};
+
+const getFlag = (team) => {
+  const countryCode = countryFlags[team?.short_name];
+
+  return countryCode
+    ? `https://flagcdn.com/w160/${countryCode}.png`
+    : null;
+};
+
 function Dashboard() {
   const [match, setMatch] = useState(null);
   const [teams, setTeams] = useState([]);
   const [score, setScore] = useState(null);
-  const [liveMatches, setLiveMatches] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -25,12 +54,6 @@ function Dashboard() {
         const allTeams = teamResponse.data;
 
         setTeams(allTeams);
-
-        setLiveMatches(
-          matches.filter(
-            (item) => item.status?.toLowerCase() === "live"
-          ).length
-        );
 
         if (matches.length > 0) {
           const selectedMatch =
@@ -142,8 +165,19 @@ function Dashboard() {
 
           <div className="teams">
             <div className="team">
-              <div className="team-flag">🏏</div>
+              <div className="team-flag">
+                {getFlag(team1) ? (
+                  <img
+                    src={getFlag(team1)}
+                    alt={`${team1.name} flag`}
+                  />
+                ) : (
+                  "🏏"
+                )}
+              </div>
+
               <h3>{team1?.name || "Team 1"}</h3>
+
               {score ? (
                 <>
                   <strong>{score.runs}/{score.wickets}</strong>
@@ -157,7 +191,17 @@ function Dashboard() {
             <div className="vs">VS</div>
 
             <div className="team">
-              <div className="team-flag">🏏</div>
+              <div className="team-flag">
+                {getFlag(team2) ? (
+                  <img
+                    src={getFlag(team2)}
+                    alt={`${team2.name} flag`}
+                  />
+                ) : (
+                  "🏏"
+                )}
+              </div>
+
               <h3>{team2?.name || "Team 2"}</h3>
               <strong>--</strong>
               <small>Awaiting innings</small>
@@ -167,6 +211,7 @@ function Dashboard() {
           <div className="match-footer">
             <span>{match.status || "Scheduled"}</span>
             <span>Run Rate: {score?.run_rate ?? "--"}</span>
+
             <Link to="/live" className="view-match">
               View Match <ChevronRight size={17} />
             </Link>
@@ -178,26 +223,6 @@ function Dashboard() {
           <p>Match information will appear here when a match is created.</p>
         </section>
       )}
-
-      <section className="stats-grid">
-        <div className="stat-card">
-          <p>Live Matches</p>
-          <h2>{String(liveMatches).padStart(2, "0")}</h2>
-          <small>Currently in progress</small>
-        </div>
-
-        <div className="stat-card">
-          <p>Predictions</p>
-          <h2>--</h2>
-          <small>Fan predictions</small>
-        </div>
-
-        <div className="stat-card">
-          <p>Leaderboard</p>
-          <h2>--</h2>
-          <small>Fan rankings</small>
-        </div>
-      </section>
     </>
   );
 }

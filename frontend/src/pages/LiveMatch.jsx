@@ -3,6 +3,36 @@ import { useEffect, useState } from "react";
 import { Radio } from "lucide-react";
 import API from "../services/api";
 
+const countryFlags = {
+  IND: "in",
+  AUS: "au",
+  ENG: "gb-eng",
+  SA: "za",
+  NZ: "nz",
+  PAK: "pk",
+  SL: "lk",
+  BAN: "bd",
+  AFG: "af",
+  WI: "jm",
+  ZIM: "zw",
+  IRE: "ie",
+  NED: "nl",
+  NEP: "np",
+  SCO: "gb-sct",
+  USA: "us",
+  UAE: "ae",
+  OMA: "om",
+  CAN: "ca"
+};
+
+const getFlag = (team) => {
+  const countryCode = countryFlags[team?.short_name];
+
+  return countryCode
+    ? `https://flagcdn.com/w160/${countryCode}.png`
+    : null;
+};
+
 function LiveMatch() {
   const [match, setMatch] = useState(null);
   const [teams, setTeams] = useState([]);
@@ -171,7 +201,17 @@ function LiveMatch() {
 
         <div className="teams">
           <div className="team">
-            <div className="team-flag">🏏</div>
+            <div className="team-flag">
+              {getFlag(team1) ? (
+                <img
+                  src={getFlag(team1)}
+                  alt={`${team1.name} flag`}
+                />
+              ) : (
+                "🏏"
+              )}
+            </div>
+
             <h3>{team1?.name || "Team 1"}</h3>
 
             <strong>
@@ -184,7 +224,17 @@ function LiveMatch() {
           <div className="vs">VS</div>
 
           <div className="team">
-            <div className="team-flag">🏏</div>
+            <div className="team-flag">
+              {getFlag(team2) ? (
+                <img
+                  src={getFlag(team2)}
+                  alt={`${team2.name} flag`}
+                />
+              ) : (
+                "🏏"
+              )}
+            </div>
+
             <h3>{team2?.name || "Team 2"}</h3>
             <strong>Yet to bat</strong>
             <small>Awaiting innings</small>

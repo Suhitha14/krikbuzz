@@ -36,15 +36,19 @@ function Predictions() {
     }
 
     try {
+      console.log("Selected match ID:", matchId);
+
       const predictionResponse = await API.get(
         `/matches/${matchId}/predictions/me`
       );
 
-      setPredictions(
-        Array.isArray(predictionResponse.data)
-          ? predictionResponse.data
-          : []
-      );
+      console.log("Fetched predictions:", predictionResponse.data);
+
+      setPredictions((previous) => {
+  console.log("Previous predictions:", previous);
+  console.log("New predictions from API:", predictionResponse.data);
+  return predictionResponse.data;
+});
     } catch (err) {
       console.error("Predictions API error:", err);
       setError("Unable to load your predictions.");
@@ -62,6 +66,8 @@ function Predictions() {
             matches.find(
               (item) => item.status?.toLowerCase() === "live"
             ) || matches[0];
+
+          console.log("Selected match:", selectedMatch);
 
           setMatch(selectedMatch);
           await fetchPredictionData(selectedMatch.id);

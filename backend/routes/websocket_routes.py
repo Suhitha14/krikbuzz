@@ -39,6 +39,7 @@ async def websocket_endpoint(
             Delivery.sequence_number.asc()
         ).all()
 
+        db.close()
         for delivery in deliveries:
             await websocket.send_json({
                 "type": "ball",

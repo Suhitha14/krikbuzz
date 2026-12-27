@@ -119,12 +119,15 @@ class ChatMessageCreate(BaseModel):
     message: str
 
 
+
 class ChatMessageResponse(BaseModel):
     id: int
     user_id: int
+    username: str
     match_id: int
     message: str
     created_at: datetime
+
 
     class Config:
         from_attributes = True
