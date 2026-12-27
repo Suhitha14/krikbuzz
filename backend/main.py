@@ -1,11 +1,11 @@
+
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from database import engine, Base
 import models
 from routes.auth_routes import router as auth_router
 from dependencies import get_current_user, admin_required
 from models import User
-from fastapi import Depends
 from routes.teams_routes import router as team_router
 from routes.players_routes import router as player_router
 from routes.matches_routes import router as match_router
@@ -23,16 +23,21 @@ app = FastAPI(
     description="Real-time Cricket Score Tracking Application",
     version="1.0.0"
 )
-@app.get("/api/health")
-def health_check():
-    return {"status": "ok"}
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=[
+        "http://localhost:5173",
+        "https://krikbuzz-c9tvx9cgc-suhitha14.vercel.app"
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.get("/api/health")
+def health_check():
+    return {"status": "ok"}
 
 app.include_router(auth_router)
 app.include_router(team_router)
@@ -57,7 +62,6 @@ def health_check():
         "status": "Backend is running"
     }
 
-
 @app.get("/profile")
 def get_profile(current_user: User = Depends(get_current_user)):
     return {
@@ -66,7 +70,6 @@ def get_profile(current_user: User = Depends(get_current_user)):
         "email": current_user.email,
         "role": current_user.role.value
     }
-
 
 @app.get("/admin/test")
 def admin_test(current_user: User = Depends(admin_required)):
