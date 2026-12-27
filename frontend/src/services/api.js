@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: https://krikbuzz-backend-rj8g.onrender.com",
+  baseURL: "https://krikbuzz-backend-rj8g.onrender.com",
 });
 
 API.interceptors.request.use((config) => {
