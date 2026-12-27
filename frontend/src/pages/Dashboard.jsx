@@ -85,8 +85,8 @@ function Dashboard() {
     if (!match?.id) return;
 
     const socket = new WebSocket(
-      `ws://127.0.0.1:8000/ws?matchId=${match.id}&since=0`
-    );
+  `wss://krikbuzz-backend-rj8g.onrender.com/ws?matchId=${match.id}&since=0`
+);
 
     socket.onmessage = async (event) => {
       try {
